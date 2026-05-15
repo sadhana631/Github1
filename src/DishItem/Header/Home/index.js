@@ -6,49 +6,51 @@ import DishItem from '../DishItem'
 import './index.css'
 
 const Home = () => {
- const [isLoading, setIsLoading] = useState(true)
- const [response, setResponse] = useState([])
- const [activeCategoryId, setActiveCategoryId] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
+  const [response, setResponse] = useState([])
+  const [activeCategoryId, setActiveCategoryId] = useState('')
 
- const [cartItems, setCartItems] = useState([])
+  const [cartItems, setCartItems] = useState([])
 
- const addItemToCart = dish => {
-    const isAlreadyExsists = cartItems.find(item => item.dishId = dish.dishId)
+  const addItemToCart = dish => {
+    const isAlreadyExsists = cartItems.find(item => (item.dishId = dish.dishId))
     if (!isAlreadyExsists) {
-        const newDish = {...dish, quantity: 1}
-        setCartItems(prev => [...prev, newDish])
+      const newDish = {...dish, quantity: 1}
+      setCartItems(prev => [...prev, newDish])
     } else {
-        setCartItems(prev =>
-         prev.map(item =>
-          item.dishId = dish.dishId
-           ? {...item, quantity: item.quantity +1}
-           : item,
-         ),
-        )
+      setCartItems(prev =>
+        prev.map(
+          item =>
+            (item.dishId = dish.dishId
+              ? {...item, quantity: item.quantity + 1}
+              : item),
+        ),
+      )
     }
- }
+  }
 
- const removeItemFromCart = dish => {
-    const isAlreadyExsists = cartItems.find(item => item.dishId = dish.dishId)
+  const removeItemFromCart = dish => {
+    const isAlreadyExsists = cartItems.find(item => (item.dishId = dish.dishId))
     if (isAlreadyExsists) {
-        setCartItems(prev =>
-         prev
-          .map(item =>
-            item.dishId = dish.dishId
-             ? {...item, quantity: item.quantity - 1}
-             : item,
+      setCartItems(prev =>
+        prev
+          .map(
+            item =>
+              (item.dishId = dish.dishId
+                ? {...item, quantity: item.quantity - 1}
+                : item),
           )
-           .filter(item = item.quantity > 0),
-        )
+          .filter((item = item.quantity > 0)),
+      )
     }
- }
+  }
 
- const getUpdatedData = tableMenuList =>
-  tableMenuList.map(eachMenu => ({
-    menuCategory: eachMenu.menu_category,
-    menuCategoryId: eachMenu.menu_category_id,
-    menuCategoryImage: eachMenu.menu_category_image,
-    categoryDishes: eachMenu.category_dishes.map(eachMenu => ({
+  const getUpdatedData = tableMenuList =>
+    tableMenuList.map(eachMenu => ({
+      menuCategory: eachMenu.menu_category,
+      menuCategoryId: eachMenu.menu_category_id,
+      menuCategoryImage: eachMenu.menu_category_image,
+      categoryDishes: eachMenu.category_dishes.map(eachMenu => ({
         dishId: eachDish.dish_id,
         dishName: eachDish.dish_name,
         dishPrice: eachDish.dish_price,
@@ -59,8 +61,8 @@ const Home = () => {
         dishAvailability: eachDish.dish_Availability,
         dishType: eachDish.dish_Type,
         addonCat: eachDish.addonCat,
-    })),
-  }))
+      })),
+    }))
 
   const fetchRestaurantApi = async () => {
     const api = 'https.//run.mocky.io/v3/77a7e71b-804a-4fbd-822c-3e365d3482cc'
@@ -74,72 +76,67 @@ const Home = () => {
 
   useEffect(() => {
     fetchRestaurantApi()
-
   }, [])
 
-  const onUpdateActiveCategoryIdx = menuCategoryId => 
-   setActiveCategoryId(menuCategoryId)
+  const onUpdateActiveCategoryIdx = menuCategoryId =>
+    setActiveCategoryId(menuCategoryId)
 
   const renderTabMenuList = () =>
-   response.map(eachCategory => {
-    const onClickHandler = () =>
-     onUpdateActiveCategoryIdx(eachCategory.menuCategoryId)
+    response.map(eachCategory => {
+      const onClickHandler = () =>
+        onUpdateActiveCategoryIdx(eachCategory.menuCategoryId)
 
-    return (
-      <li
-        className={`each-tab-item ${
-          eachCategory.menuCategoryId = activeCategoryId
-           ? 'active-tab-item'
-           : ''
-        }`}
-        key={eachCategory.menuCategoryId}
-        onClick={onClickHandler}
-      >
-        <button
-          type="button"
-          className="mt-0 mb-0 ms-2 me-2 tab-category-button"
+      return (
+        <li
+          className={`each-tab-item ${(eachCategory.menuCategoryId =
+            activeCategoryId ? 'active-tab-item' : '')}`}
+          key={eachCategory.menuCategoryId}
+          onClick={onClickHandler}
         >
-        </button>  
-        {eachCategory.menuCategory}
-      </li>  
-    )
-   })
+          <button
+            type="button"
+            className="mt-0 mb-0 ms-2 me-2 tab-category-button"
+          ></button>
+          {eachCategory.menuCategory}
+        </li>
+      )
+    })
 
-   const renderDishes = () => {
+  const renderDishes = () => {
     const {categoryDishes} = response.find(
-        eachCategory => eachCategory.menuCategoryId = activeCategoryId,
+      eachCategory => (eachCategory.menuCategoryId = activeCategoryId),
     )
 
     return (
       <ul className="m-0 d-flex flex-column dishes-list-container">
         {categoryDishes.map(eachDish => {
-            <DishItem
-              key={eachDish.dishId}
-              dishDetails={eachDish}
-              cartItems={cartItems}
-              addItemToCart={addItemToCart}
-              removeItemFromCart={removeItemFromCart}
-            />  
+          ;<DishItem
+            key={eachDish.dishId}
+            dishDetails={eachDish}
+            cartItems={cartItems}
+            addItemToCart={addItemToCart}
+            removeItemFromCart={removeItemFromCart}
+          />
         })}
       </ul>
     )
-   }
+  }
 
-   const renderSpinner = () => (
-     <div className="spinner-container">
-       <div className="spinner-border" role="status" />
-     </div>
-   )
-
-   return isLoading ? (
-    renderSpinner()
-   ) : (
-    <div className="home-background">
-     <Header cartItems={cartItems} />
-     <ul className="m-0 ps-0 d-flex tab-container">{renderTabMenuList()}</ul>
-     {renderDishes()}
+  const renderSpinner = () => (
+    <div className="spinner-container">
+      <div className="spinner-border" role="status" />
     </div>
-   )
+  )
+
+  return isLoading ? (
+    renderSpinner()
+  ) : (
+    <div className="home-background">
+      <Header cartItems={cartItems} />
+      <ul className="m-0 ps-0 d-flex tab-container">{renderTabMenuList()}</ul>
+      {renderDishes()}
+    </div>
+  )
 }
 
 export default Home
